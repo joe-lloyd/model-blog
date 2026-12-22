@@ -198,7 +198,15 @@ body {
     inset-block: 0;
     width: 100vw;
     overflow: hidden;
-    mask-image: var(--fade), linear-gradient(var(--away), black 32%, transparent 82%);
+    mask-image:
+      var(--fade),
+      linear-gradient(
+        var(--away),
+        transparent,
+        black 12%,
+        black 32%,
+        transparent 82%
+      );
     mask-composite: intersect;
   }
 
