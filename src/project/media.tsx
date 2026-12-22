@@ -46,15 +46,18 @@ export function Media({ photos, videos, name }: Props) {
   function move(step: number) {
     const next = (index + step + items.length) % items.length;
     select(next);
+    if (strip.current?.contains(document.activeElement)) {
+      strip.current.querySelectorAll("button")[next]?.focus({ preventScroll: true });
+    }
     strip.current?.children[next]?.scrollIntoView({ block: "nearest", inline: "center" });
   }
 
   return <section className="media" aria-label="Project media" onKeyDown={event => {
-    if (event.target instanceof HTMLVideoElement) return;
+    if (event.target instanceof HTMLVideoElement || items.length === 1) return;
     if (event.key === "ArrowLeft") move(-1);
     if (event.key === "ArrowRight") move(1);
   }}>
-    <div className="stage" key={current.path}>
+    <div className={items.length === 1 ? "stage single" : "stage"} key={current.path}>
       {current.kind === "video" ?
         <video playsInline controls autoPlay src={current.path + ".webm"} poster={current.path + "-poster.webp"} /> :
         <Button className="enlarge" aria-label="Enlarge photo" onClick={() => enlarge({ photos, current, name })}>

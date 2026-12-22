@@ -38,3 +38,7 @@ export function Brand() {
   </Link>;
 }
 export { Picture } from "./picture";
+
+export function Select(props: ComponentProps<"select">) {
+  return <select {...props} />;
+}

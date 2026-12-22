@@ -36,10 +36,11 @@ export const metadata: Metadata = {
 
 export default function Home() {
   const havoc = projectById("opr-havoc-brothers");
+  const elves = projectById("bloodbowl-woodelves");
   const slides = [
     { ...havoc.preview, cover: havoc.photos[2] ?? havoc.preview.cover },
-    projectById("40k-tyranids-warriors").preview,
-    projectById("bloodbowl-woodelves").preview,
+    projectById("40k-tyranids-raveners").preview,
+    { ...elves.preview, cover: elves.photos[6] ?? elves.preview.cover },
     projectById("40k-darkelves-wyches").preview,
   ];
   return <Gallery projects={projects.map(project => project.preview)} slides={slides} />;

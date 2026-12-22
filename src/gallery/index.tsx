@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { games, matches, type Preview } from "@/domain";
-import { Brand, Button, Icon, Picture, Search } from "@/ui";
+import { Brand, Button, Icon, Picture, Search, Select } from "@/ui";
+import { useGalleryLocation } from "./location";
 import { Feature } from "./feature";
 
 function ProjectCard({ project }: { project: Preview }) {
   const { id, name, cover, game, count } = project;
   return <Link className="project" href={`/post/${id}`} prefetch={false}>
     <div className="print">
-      <Picture photo={cover} alt="" sizes="(max-width: 720px) 94vw, (max-width: 1050px) 33vw, 24vw" />
+      <Picture photo={cover} alt="" sizes="(max-width: 520px) 94vw, (max-width: 760px) 46vw, (max-width: 1050px) 33vw, 24vw" />
       {count > 1 && <span aria-label={`${count} photos`}><Icon name="photos" />{count}</span>}
     </div>
     <h3>{name}</h3>
@@ -33,9 +34,8 @@ function Find({ query, change }: { query: string; change: (text: string) => void
 type Props = { projects: Preview[]; slides: Preview[] };
 
 export function Gallery({ projects, slides }: Props) {
-  const [query, change] = useState("");
-  const [category, filter] = useState("All projects");
-  const [compact, toggle] = useState(false);
+  const { query, category, compact, filter, change, toggle, reset } = useGalleryLocation();
+  const options = ["All projects", ...games];
   const found = projects.filter(project => matches(project, query));
   const results = found.filter(project => category === "All projects" || project.game === category);
   return <>
@@ -46,11 +46,16 @@ export function Gallery({ projects, slides }: Props) {
       <section className="wrap collection" aria-label="Project gallery">
         <div className="tools">
           <div className="filters">
-            {["All projects", ...games].map(game =>
+            {options.map(game =>
               <Button key={game} aria-pressed={game === category} onClick={() => filter(game)}>
                 {game}{game === "All projects" && <span>{found.length}</span>}
               </Button>)}
           </div>
+          <Select aria-label="Filter projects" value={category} onChange={event => filter(event.target.value)}>
+            {options.map(game => <option key={game} value={game}>
+              {game} ({found.filter(item => game === "All projects" || item.game === game).length})
+            </option>)}
+          </Select>
           <div className="density">
             <Button aria-label="Large grid" aria-pressed={!compact} onClick={() => toggle(false)}>
               <Icon name="grid" />
@@ -66,7 +71,7 @@ export function Gallery({ projects, slides }: Props) {
         </div>
         {!results.length && <div className="empty">
           No matching projects
-          <Button onClick={() => { filter("All projects"); change(""); }}>Show all projects</Button>
+          <Button onClick={reset}>Show all projects</Button>
         </div>}
       </section>
     </main>
