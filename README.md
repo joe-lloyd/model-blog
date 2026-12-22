@@ -2,7 +2,7 @@
 
 # Model Blog
 
-A personal blog showcasing miniature painting projects built with Next.js 15, TypeScript, and Tailwind CSS. This is a JAMstack blog that uses MDX for content management, making it easy to maintain and update without a traditional CMS.
+A personal blog showcasing miniature painting projects built with Next.js 16, TypeScript, and Tailwind CSS. This is a JAMstack blog that uses MDX for content management, making it easy to maintain and update without a traditional CMS.
 
 The goal is to document painting progress and hopefully provide motivation to paint more models!
 
@@ -13,18 +13,18 @@ The goal is to document painting progress and hopefully provide motivation to pa
 - **Video Support**: Embedded video galleries for painting process videos
 - **Painting Recipes**: Document painting steps, paints used, and techniques
 - **Tag-based Organization**: Categorize projects with tags
-- **Dark Mode Support**: Automatic dark mode theming
+- **Dark Mode Support**: Dark theme
 - **SEO Optimized**: OpenGraph and Twitter Card metadata
 - **Asset Optimization**: Scripts for optimizing images and videos
 - **S3 Integration**: Upload optimized assets to AWS S3
 
 ## 🏗️ Tech Stack
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **Content**: MDX with gray-matter for frontmatter
-- **Image Gallery**: react-photoswipe-gallery
+- **Image Gallery**: PhotoSwipe
 - **Deployment**: Netlify
 
 ## 🎯 Getting Started
@@ -32,13 +32,13 @@ The goal is to document painting progress and hopefully provide motivation to pa
 First, install dependencies:
 
 ```bash
-npm install
+pnpm install --ignore-scripts
 ```
 
 Then run the development server:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to see the blog.
@@ -110,7 +110,7 @@ techniques:
 2. Run the optimization script:
 
    ```bash
-   npm run optimize-images
+   pnpm optimize-images
    ```
 
    This creates multiple sizes (small, medium, large) in WebP format
@@ -118,7 +118,7 @@ techniques:
 3. Upload to S3:
 
    ```bash
-   npm run upload
+   pnpm upload
    ```
 
 ### Video Workflow
@@ -127,7 +127,7 @@ techniques:
 2. Run the video optimization script:
 
    ```bash
-   npm run optimize-videos
+   pnpm optimize-videos
    ```
 
    You may need to install ffmpeg first: `brew install ffmpeg`
@@ -135,7 +135,7 @@ techniques:
 3. Upload to S3:
 
    ```bash
-   npm run upload
+   pnpm upload
    ```
 
 ### S3 Bucket Structure
@@ -149,14 +149,14 @@ Images and videos are served from AWS S3 with the following structure:
 
 ## 🛠️ Available Scripts
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
-- `npm run type-check` - Run TypeScript type checking
-- `npm run optimize-images` - Optimize images for web
-- `npm run optimize-videos` - Optimize videos for web
-- `npm run upload` - Upload assets to S3
+- `pnpm dev` - Start development server
+- `pnpm build` - Build for production
+- `pnpm start` - Start production server
+- `pnpm lint` - Run ESLint
+- `pnpm type-check` - Run TypeScript type checking
+- `pnpm optimize-images` - Optimize images for web
+- `pnpm optimize-videos` - Optimize videos for web
+- `pnpm upload` - Upload assets to S3
 
 ## 📦 Project Structure
 

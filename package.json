@@ -9,36 +9,36 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src",
     "type-check": "tsc --noEmit",
     "optimize-videos": "node scripts/optimize-videos.js",
     "optimize-images": "node scripts/optimize-images.js",
     "upload": "node scripts/upload-to-s3.js",
     "map-media": "node scripts/map-images.js",
-    "process-media": "npm run optimize-videos && npm run optimize-images && npm run upload && npm run map-media"
+    "process-media": "pnpm optimize-videos && pnpm optimize-images && pnpm upload && pnpm map-media",
+    "check": "pnpm type-check && pnpm lint"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.962.0",
-    "@mdx-js/loader": "^3.1.0",
-    "@mdx-js/react": "^3.1.0",
-    "@next/mdx": "16.1.1",
     "gray-matter": "^4.0.3",
-    "next": "16.1.1",
-    "next-mdx-remote": "^5.0.0",
+    "next": "^16",
+    "next-mdx-remote": "^6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-photoswipe-gallery": "^3.0.2"
+    "zod": "^4",
+    "photoswipe": "^5",
+    "@fontsource/barlow-condensed": "^5"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.1.1",
+    "eslint-config-next": "^16",
     "postcss": "^8",
-    "sharp": "^0.33.5",
+    "sharp": "^0.35.0",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
-  }
+  },
+  "packageManager": "pnpm@12.30.1"
 }
