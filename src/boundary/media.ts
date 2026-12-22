@@ -3,7 +3,7 @@ export const mediaOrigin =
   "https://modelblogbucket.s3.eu-central-1.amazonaws.com";
 
 export function photoBase(slug: string, name: string): string {
-  return `${mediaOrigin}/images/${slug}/${name}`;
+  return `${mediaOrigin}/images/even/${slug}/${name}`;
 }
 
 export function photoUrl(

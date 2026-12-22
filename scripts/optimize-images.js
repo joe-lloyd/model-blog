@@ -63,7 +63,7 @@ async function processImages(dir, subDir = "") {
 
           let transformer = sharp(inputPath)
             .rotate() // Respect EXIF orientation
-            .webp({ quality: 95 });
+            .webp({ quality: 85 });
 
           if (sizeName === "thumbnail") {
             // Crop and resize for square thumbnails
