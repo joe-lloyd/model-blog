@@ -1,143 +1,39 @@
-import fs from "fs";
-import path from "path";
-import matter from "gray-matter";
-import { MDXRemote } from "next-mdx-remote/rsc";
-import ImageGallery from "../../components/ImageGallery";
-import Hero from "@/app/components/Hero";
-import React from "react";
-import VideoGallery from "@/app/components/VideoGallery";
-import TitleWithUnderline from "@/app/components/TitleWithUnderline";
-import PaintingRecipe from "@/app/components/PaintingRecipe";
-import { MDXComponents } from "mdx/types";
-import type { Metadata, ResolvingMetadata } from "next";
-import paintsData from "@/data/paints.json";
+import type { Metadata } from "next";
+import { projectById, projects } from "@/boundary";
+import { ProjectView } from "@/project";
+import "./project.css";
 
-interface Paint {
-  name: string;
-  brand: string;
-  range?: string;
-  color?: string;
+type Props = { params: Promise<{ id: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return projects.map(({ preview }) => ({ id: preview.id }));
 }
 
-interface PageProps {
-  params: Promise<{ id: string }>;
-}
-
-const contentDirectory = path.join(process.cwd(), "src/content");
-
-function getPostData(id: string) {
-  const filePath = path.join(contentDirectory, `${id}.mdx`);
-
-  const fileContents = fs.readFileSync(filePath, "utf8");
-
-  const { content, data: metadata } = matter(fileContents);
-
-  return { content, metadata };
-}
-
-export async function generateMetadata(
-  { params }: PageProps,
-  parent: ResolvingMetadata,
-): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-
-  // Fetch post data (content and metadata)
-  const { metadata } = getPostData(id);
-
-  // Use coverImage if it exists, otherwise fall back to the first image
-  const coverImageName =
-    metadata.coverImage ||
-    (metadata.imageNames && metadata.imageNames[0]?.name);
-
-  const images = [];
-  if (coverImageName) {
-    const s3Bucket = process.env.NEXT_PUBLIC_AWS_S3_BUCKET;
-    // Use small for social sharing — well under WhatsApp's 600KB limit
-    const imageUrl = `${s3Bucket}/images/${id}/${coverImageName}-small.webp`;
-    images.push({
-      url: imageUrl,
-      width: 600,
-      height: 450,
-      alt: metadata.title,
-    });
-  }
-
+  const { description, preview: { title, cover } } = projectById(id);
+  const url = cover.path + "-small.webp";
   return {
-    title: metadata.title,
-    description: metadata.description,
+    title,
+    description,
     openGraph: {
-      title: metadata.title,
-      description: metadata.description,
-      images: images.length > 0 ? images : undefined,
+      title, description,
+      images: [{ url, width: 600, height: 450, alt: title }],
       type: "article",
     },
-    twitter: {
-      card: "summary_large_image",
-      title: metadata.title,
-      description: metadata.description,
-      images: images.length > 0 ? [images[0].url] : undefined,
-    },
+    twitter: { card: "summary_large_image", title, description, images: [url] },
   };
 }
 
-import RecipeBlock from "@/app/components/RecipeBlock";
-
-const overrideComponents: MDXComponents = {
-  p: (props) => (
-    <p
-      className="text-gray-700 dark:text-gray-200 pt-5 pb-10 text-2xl"
-      {...props}
-    >
-      {props.children}
-    </p>
-  ),
-  RecipeBlock,
-};
-
-const paints = paintsData as Record<string, Paint>;
-
-function resolvePaints(paintKeys?: string[]): Paint[] | undefined {
-  if (!paintKeys || !Array.isArray(paintKeys)) return undefined;
-  return paintKeys
-    .map((key) => paints[key])
-    .filter((paint): paint is Paint => !!paint);
-}
-
-export default async function Page({ params }: PageProps) {
+export default async function Page({ params }: Props) {
   const { id } = await params;
-
-  const { content, metadata } = getPostData(id);
-
-  const airbrushPaints = resolvePaints(metadata.airbrushPaints);
-  const brushPaints = resolvePaints(metadata.brushPaints);
-  const speedPaints = resolvePaints(metadata.speedPaints);
-  const washes = resolvePaints(metadata.washes);
-
-  return (
-    <div className="mb-8">
-      <Hero title={metadata.title} description={metadata.description} />
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p className="text-gray-500 dark:text-gray-200 sm:pt-5 md:pt-8 lg:pt-10 text-xl">
-          {metadata.date}
-        </p>
-        {!!(metadata.videoNames && metadata.videoNames.length) && (
-          <>
-            <TitleWithUnderline title="Videos" />
-            <VideoGallery videoNames={metadata.videoNames} slug={id} />
-          </>
-        )}
-        <TitleWithUnderline title="Images" />
-        <ImageGallery imageNames={metadata.imageNames} slug={id} />
-        <MDXRemote source={content} components={overrideComponents} />
-        {(airbrushPaints || brushPaints || speedPaints || washes) && (
-          <PaintingRecipe
-            airbrushPaints={airbrushPaints}
-            brushPaints={brushPaints}
-            speedPaints={speedPaints}
-            washes={washes}
-          />
-        )}
-      </div>
-    </div>
-  );
+  const project = projectById(id);
+  const index = projects.indexOf(project);
+  function neighbor(step: number) {
+    const adjacent = projects[(index + step + projects.length) % projects.length];
+    return adjacent ? `/post/${adjacent.preview.id}` : "/";
+  }
+  return <ProjectView project={project} previous={neighbor(-1)} next={neighbor(1)} />;
 }
