@@ -31,6 +31,8 @@ function PostPhoto({ photo, label }: { photo: Photo; label: string }) {
   );
 }
 
+const VIDEO_SPAN = 2;
+
 interface PostMediaProps {
   name: string;
   photos: Photo[];
@@ -39,7 +41,10 @@ interface PostMediaProps {
 
 export function PostMedia({ name, photos, videos }: PostMediaProps) {
   if (photos.length + videos.length === 0) return null;
-  const rows = justifyRows([...videos, ...photos]);
+  const rows = justifyRows([
+    ...videos.map((video) => ({ ...video, minSpan: VIDEO_SPAN })),
+    ...photos,
+  ]);
   return (
     <section aria-label="Photos and videos">
       <PhotoRows>

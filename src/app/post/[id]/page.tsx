@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { getPost, getSlugs, getSummaries, photoUrl } from "@/boundary";
 import { armyLabel, restOfArmy } from "@/domain";
-import { ArmyLinks } from "../../components/ArmyLinks";
+import { BenchPhoto } from "../../components/BenchPhoto";
 import { ModelRows } from "../../components/ModelRows";
 import { PaintRack } from "../../components/PaintRack";
 import { PhotoViewer } from "../../components/PhotoViewer";
 import { PostMedia } from "../../components/PostMedia";
+import { PostNav } from "../../components/PostNav";
 import { Recipe } from "../../components/Recipe";
 import { Stage } from "../../components/Stage";
 
@@ -48,17 +48,13 @@ export default async function PostPage({ params }: PageProps) {
   const post = getPost(id);
   const otherPhotos = post.photos.filter((photo) => photo !== post.cover);
   const related = restOfArmy(getSummaries(), id);
+  const [next] = related;
+  const previous = related.at(-1);
+  const neighbours = next && previous ? { next, previous } : null;
 
   return (
     <>
-      <nav aria-label="Site" className="site-bar">
-        <Link href="/" className="font-display text-2xl text-bone">
-          Joe’s Painted Models
-        </Link>
-        <div className="hidden sm:block">
-          <ArmyLinks />
-        </div>
-      </nav>
+      <PostNav neighbours={neighbours} />
       <main className="pb-32">
         <PhotoViewer>
           <Stage
@@ -77,7 +73,10 @@ export default async function PostPage({ params }: PageProps) {
         </PhotoViewer>
         <div className="bench">
           {post.body.recipe && (
-            <Recipe source={post.body.recipe} groups={post.paints} />
+            <>
+              <Recipe source={post.body.recipe} groups={post.paints} />
+              <BenchPhoto photo={post.cover} />
+            </>
           )}
           {post.paints.length > 0 && <PaintRack groups={post.paints} />}
         </div>

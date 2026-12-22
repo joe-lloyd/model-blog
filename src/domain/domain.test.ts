@@ -40,7 +40,7 @@ test("the recipe is split from the story around it", () => {
   assert.deepEqual(splitBody("My Ogres."), { story: "My Ogres.", recipe: null });
 });
 
-test("search needs every word, across name, army, maker and tags", () => {
+test("search needs every word, from its start, across name, army, maker and tags", () => {
   const posts = [
     post("Trygon", "tyranids"),
     post("Lictor", "tyranids", ["elite"]),
@@ -50,7 +50,7 @@ test("search needs every word, across name, army, maker and tags", () => {
     searchPosts(posts, query).map(({ name }) => name);
   assert.deepEqual(names("TYRANIDS elite"), ["Lictor"]);
   assert.deepEqual(names("games workshop"), ["Trygon", "Lictor", "Ogres"]);
-  assert.deepEqual(names("necron"), []);
+  assert.deepEqual(names("ork"), []);
 });
 
 test("the rest of an army starts after the current model and wraps", () => {
@@ -75,4 +75,9 @@ test("rows keep every photo in order and only a short row leaves a gap", () => {
   assert.deepEqual(rowLengths(7), [[2, false], [2, false], [3, false]]);
   assert.deepEqual(rowLengths(1), [[1, true]]);
   assert.deepEqual(rowLengths(0), []);
+  const upright = { width: 9, height: 16, minSpan: 2 };
+  assert.deepEqual(
+    justifyRows([upright, photo, photo, photo]).map(({ items }) => items.length),
+    [2, 2],
+  );
 });

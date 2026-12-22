@@ -38,7 +38,10 @@ interface StageProps {
 
 export function Stage({ slug, name, maker, date, cover }: StageProps) {
   const ratio = cover.width / cover.height;
-  const style: CSSProperties & Record<"--ratio", number> = { "--ratio": ratio };
+  const style: CSSProperties & Record<"--ratio" | "--edge", number | string> = {
+    "--ratio": ratio,
+    "--edge": ratio < 1 ? "12%" : "5%",
+  };
   return (
     <header className="stage" style={style}>
       <div className="stage-photo">

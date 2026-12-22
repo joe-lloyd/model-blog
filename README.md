@@ -9,7 +9,8 @@ The goal is to document painting progress and hopefully provide motivation to pa
 ## 🚀 Features
 
 - **Line-up**: The home page opens on cut-out models standing on one shelf; each links to its page
-- **Armies and search**: Models are grouped by army, and search covers name, army, maker and tags
+- **Armies and search**: Models are grouped by army. Search covers name, army, maker and tags, and stays in the URL so Back restores it
+- **Next and previous**: Every model page steps through the rest of its army
 - **Magnifier**: Hover over the main photo on a model page to inspect the brushwork
 - **Photo viewer**: Full-screen viewing with zoom, swipe and keyboard control (PhotoSwipe)
 - **Painting Recipes**: Each recipe step shows a swatch of the paints it names

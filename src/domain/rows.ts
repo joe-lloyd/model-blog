@@ -1,6 +1,7 @@
 interface Sized {
   width: number;
   height: number;
+  minSpan?: number;
 }
 
 export interface Row<Item> {
@@ -17,9 +18,13 @@ interface Layout<Item> {
 }
 
 function toRow<Item extends Sized>(items: Item[]): Layout<Item> {
-  const ratio = items.reduce((sum, { width, height }) => sum + width / height, 0);
-  const slack = ratio < SHORTEST_STRETCHED_ROW ? FULL_ROW - ratio : 0;
-  return { cost: (ratio - FULL_ROW) ** 2, rows: [{ items, slack }] };
+  const span = items.reduce(
+    (sum, { width, height, minSpan = 0 }) =>
+      sum + Math.max(width / height, minSpan),
+    0,
+  );
+  const slack = span < SHORTEST_STRETCHED_ROW ? FULL_ROW - span : 0;
+  return { cost: (span - FULL_ROW) ** 2, rows: [{ items, slack }] };
 }
 
 export function justifyRows<Item extends Sized>(items: Item[]): Row<Item>[] {

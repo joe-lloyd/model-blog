@@ -12,7 +12,7 @@ export function SearchField({ label, value, onChange }: SearchFieldProps) {
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full min-w-0 bg-transparent py-1 text-bone outline-none sm:w-44"
+        className="w-20 min-w-0 bg-transparent py-1 text-bone outline-none sm:w-44"
       />
     </label>
   );

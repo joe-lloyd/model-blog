@@ -53,22 +53,21 @@ export function groupByArmy(posts: PostSummary[]): ArmySection[] {
   })).filter((section) => section.posts.length > 0);
 }
 
+function toWords(text: string): string[] {
+  return text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+}
+
 export function searchPosts(
   posts: PostSummary[],
   query: string,
 ): PostSummary[] {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = toWords(query);
   return posts.filter((post) => {
-    const text = [
-      post.name,
-      post.title,
-      armyLabel(post.army),
-      post.maker,
-      ...post.tags,
-    ]
-      .join(" ")
-      .toLowerCase();
-    return terms.every((term) => text.includes(term));
+    const { name, title, army, maker, tags } = post;
+    const words = toWords(
+      [name, title, armyLabel(army), maker, ...tags].join(" "),
+    );
+    return terms.every((term) => words.some((word) => word.startsWith(term)));
   });
 }
 

@@ -15,7 +15,7 @@ function groupLabel({ kind, paints }: PaintGroup): string {
 
 export function PaintRack({ groups }: { groups: PaintGroup[] }) {
   return (
-    <section>
+    <section className="bench-paints">
       <h2 className="heading mb-8">Paints</h2>
       <div className="paint-rack">
         {groups.map((group) => (
