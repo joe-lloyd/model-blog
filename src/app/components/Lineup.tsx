@@ -4,8 +4,10 @@ import Link from "next/link";
 import type { PostSummary } from "@/domain";
 import { FIGURES, type Figure } from "./figures";
 
+const REFLECTED_HEIGHT = 1.5;
+
 type FigureStyle = CSSProperties &
-  Record<"--x" | "--floor" | "--scale" | "--ratio" | "--from-centre", number>;
+  Record<"--x" | "--floor" | "--scale" | "--ratio", number>;
 
 function figureStyle(figure: Figure): FigureStyle {
   return {
@@ -13,7 +15,6 @@ function figureStyle(figure: Figure): FigureStyle {
     "--floor": figure.floor,
     "--scale": figure.scale,
     "--ratio": figure.width / figure.height,
-    "--from-centre": Math.abs(figure.x - 50),
   };
 }
 
@@ -29,20 +30,19 @@ export function Lineup({ posts }: { posts: PostSummary[] }) {
             className="figure"
             style={figureStyle(figure)}
           >
-            <span className="figure-body">
-              <Image
-                src={`/images/lineup/${figure.image}.webp`}
-                alt=""
-                width={figure.width}
-                height={figure.height}
-                loading="eager"
-                sizes="(max-width: 640px) 60vw, 25vw"
-              />
-              <span
-                className="figure-hit"
-                style={{ clipPath: `polygon(${figure.hit})` }}
-              />
-            </span>
+            <Image
+              src={`/images/lineup/${figure.image}.webp`}
+              alt=""
+              width={figure.width}
+              height={Math.round(figure.height * REFLECTED_HEIGHT)}
+              loading="eager"
+              sizes="(max-width: 640px) 60vw, 25vw"
+              className="figure-place figure-image"
+            />
+            <span
+              className="figure-place figure-hit"
+              style={{ clipPath: `polygon(${figure.hit})` }}
+            />
             <span className="figure-name">{names.get(figure.slug)}</span>
           </Link>
         ))}

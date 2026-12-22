@@ -1,35 +1,34 @@
 import type { PaintGroup, PaintKind } from "@/domain";
-import { Swatch } from "./Swatch";
+import { PaintBottle } from "./PaintBottle";
 
 const KIND_LABELS: Record<PaintKind, string> = {
-  airbrush: "airbrush paints",
-  brush: "brush paints",
-  speed: "speedpaints",
-  wash: "washes",
+  airbrush: "Airbrush",
+  brush: "Brush",
+  speed: "Speedpaint",
+  wash: "Wash",
 };
 
-function groupLabel({ kind, paints }: PaintGroup): string {
-  const brands = [...new Set(paints.map((paint) => paint.brand))];
-  return `${brands.join(" and ")} ${KIND_LABELS[kind]}`;
-}
-
 export function PaintRack({ groups }: { groups: PaintGroup[] }) {
+  const brands = new Set(
+    groups.flatMap((group) => group.paints.map((paint) => paint.brand)),
+  );
   return (
-    <section className="bench-paints">
-      <h2 className="heading mb-8">Paints</h2>
-      <div className="paint-rack">
+    <section>
+      <h2 className="heading">Paints</h2>
+      <p className="mt-2 text-stone">{[...brands].join(" and ")}</p>
+      <div className="rack">
         {groups.map((group) => (
-          <div key={group.kind}>
-            <h3 className="mb-3 text-stone">{groupLabel(group)}</h3>
-            <ul className="space-y-3">
+          <section key={group.kind}>
+            <h3 className="text-stone">{KIND_LABELS[group.kind]}</h3>
+            <ul>
               {group.paints.map((paint) => (
-                <li key={paint.name} className="flex items-center gap-4">
-                  <Swatch paint={paint} />
+                <li key={paint.name}>
+                  <PaintBottle paint={paint} size="large" />
                   {paint.name}
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         ))}
       </div>
     </section>

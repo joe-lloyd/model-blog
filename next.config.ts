@@ -2,13 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "modelblogbucket.s3.eu-central-1.amazonaws.com",
-        pathname: "/**",
-      },
-    ],
+    loader: "custom",
+    loaderFile: "./src/boundary/image-loader.ts",
+    deviceSizes: [600, 800, 1200, 1920],
+    imageSizes: [],
   },
 };
 

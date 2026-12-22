@@ -41,7 +41,3 @@ export function paintsInStep(step: string, paints: Paint[]): Paint[] {
     .sort((a, b) => a.at - b.at)
     .map(({ paint }) => paint);
 }
-
-export function isPrimingStep(step: string): boolean {
-  return /\bprim(e|ed|er|ing)\b/i.test(step);
-}

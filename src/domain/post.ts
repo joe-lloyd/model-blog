@@ -11,8 +11,13 @@ export interface Photo {
   name: string;
   width: number;
   height: number;
-  tile: string;
+  src: string;
   full: string;
+}
+
+export interface Backdrop {
+  left: string[];
+  right: string[];
 }
 
 export interface Video {

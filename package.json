@@ -15,8 +15,9 @@
     "optimize-images": "node scripts/optimize-images.js",
     "upload": "node scripts/upload-to-s3.js",
     "map-media": "node scripts/map-images.js",
-    "process-media": "pnpm optimize-videos && pnpm optimize-images && pnpm upload && pnpm map-media",
-    "test": "node --test \"src/**/*.test.ts\""
+    "process-media": "pnpm optimize-videos && pnpm optimize-images && pnpm upload && pnpm map-media && pnpm map-backdrops",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "map-backdrops": "node scripts/map-backdrops.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",
