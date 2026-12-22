@@ -99,7 +99,9 @@ Recipe Steps
 </RecipeBlock>
 ```
 
-A step shows a bottle for every paint it mentions by its full name.
+A step shows a bottle for every paint it mentions by its full name. A "Zenith
+prime" step shows two spray cans, black and white. For a dark grey undercoat, add
+`primer: dark-grey` to the frontmatter.
 
 ### Adding a Model to the Line-up
 

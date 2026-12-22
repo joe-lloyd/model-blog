@@ -384,21 +384,21 @@ body {
     border-radius: 3px;
   }
 
-  .bottle {
+  .vessel {
     position: relative;
     display: block;
     flex: none;
     background: linear-gradient(var(--paint) 0 0) center / 92% 97% no-repeat;
   }
 
-  .bottle::after {
+  .vessel::after {
     position: absolute;
     inset: 0;
-    background: var(--bottle) center / 100% 100% no-repeat;
+    background: var(--vessel) center / 100% 100% no-repeat;
     content: "";
   }
 
-  .bottle-label {
+  .vessel-label {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -406,35 +406,41 @@ body {
     text-anchor: middle;
   }
 
-  .bottle-label-paper {
+  .vessel-label-paper {
     fill: #15161f;
     stroke: var(--bone);
     stroke-opacity: 0.55;
     stroke-width: 3;
   }
 
-  .bottle-label-small {
+  .vessel-label-small {
     fill: #fffaf0;
-    font-size: 26px;
     font-weight: 500;
   }
 
-  .bottle-label-name {
+  .vessel-label-name {
     fill: #fffaf0;
     font-family: var(--font-display), Georgia, serif;
     font-weight: 600;
   }
 
-  .bottle[data-size="large"] {
-    --bottle: url("/images/paint/bottle.webp");
+  .vessel[data-shape="bottle-large"] {
+    --vessel: url("/images/paint/bottle.webp");
     width: 100%;
     aspect-ratio: 1 / 3;
   }
 
-  .bottle[data-size="small"] {
-    --bottle: url("/images/paint/bottle-small.webp");
-    width: 1.5rem;
-    aspect-ratio: 104 / 290;
+  .vessel[data-shape="can"] {
+    --vessel: url("/images/paint/can.webp");
+  }
+
+  .vessel[data-shape="bottle-small"] {
+    --vessel: url("/images/paint/bottle-small.webp");
+  }
+
+  .vessel:not([data-shape="bottle-large"]) {
+    width: 4.5rem;
+    aspect-ratio: 260 / 710;
   }
 
   .rack {
@@ -457,15 +463,17 @@ body {
   }
 
   .recipe-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 2rem 2.5rem;
     counter-reset: step;
   }
 
   .recipe-steps li {
     display: grid;
-    grid-template-columns: 1.5rem 3.5rem 1fr;
-    gap: 1.25rem;
+    grid-template-columns: 1.5rem auto 1fr;
+    gap: 1rem;
     align-items: center;
-    min-height: 5rem;
     counter-increment: step;
   }
 
@@ -476,22 +484,14 @@ body {
     content: counter(step);
   }
 
-  .recipe-bottles {
+  .recipe-vessels {
     display: flex;
-    justify-content: center;
     gap: 0.25rem;
+    min-width: 4.5rem;
   }
 }
 
 @media (min-width: 1024px) {
-  .method {
-    grid-template-columns: 3fr 2fr;
-  }
-
-  .bench-photo {
-    display: block;
-  }
-
   .photo-rows {
     flex-direction: column;
     flex-wrap: nowrap;
@@ -514,6 +514,18 @@ body {
   .photo-cell {
     flex-basis: 0;
     min-width: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .method {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .bench-photo {
+    position: sticky;
+    top: 5rem;
+    display: block;
   }
 }
 
@@ -575,8 +587,24 @@ body {
     width: 7.75rem;
   }
 
+  .recipe-steps {
+    gap: 1.25rem;
+  }
+
   .recipe-steps li {
     gap: 0.75rem;
+  }
+
+  .recipe-steps .vessel {
+    width: 3.75rem;
+  }
+
+  .recipe-vessels {
+    min-width: 3.75rem;
+  }
+
+  .recipe-vessels:empty {
+    min-width: 0;
   }
 }
 

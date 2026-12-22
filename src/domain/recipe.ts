@@ -13,6 +13,15 @@ export interface PaintGroup {
   paints: Paint[];
 }
 
+export const PRIMER_BASES = ["black", "dark-grey"] as const;
+
+export type PrimerBase = (typeof PRIMER_BASES)[number];
+
+export interface Primer {
+  name: string;
+  color: string;
+}
+
 export interface PostBody {
   story: string;
   recipe: string | null;
@@ -54,4 +63,16 @@ export function labelLines(name: string): string[] {
   return splits
     .reduce((best, split) => (longest(split) < longest(best) ? split : best))
     .filter(Boolean);
+}
+
+const WHITE_PRIMER: Primer = { name: "White", color: "#F4F4F1" };
+
+const BASE_PRIMERS: Record<PrimerBase, Primer> = {
+  black: { name: "Black", color: "#1C1C1E" },
+  "dark-grey": { name: "Dark Grey", color: "#4A4D52" },
+};
+
+export function primersInStep(step: string, base: PrimerBase): Primer[] {
+  const isZenithPrime = /\bzenith(al)?\b.*\bprim(e|ed|er|ing)\b/i.test(step);
+  return isZenithPrime ? [BASE_PRIMERS[base], WHITE_PRIMER] : [];
 }
