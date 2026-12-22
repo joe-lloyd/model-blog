@@ -3,6 +3,7 @@ export type PaintKind = "airbrush" | "brush" | "speed" | "wash";
 export interface Paint {
   name: string;
   brand: string;
+  range: string | null;
   color: string;
   kind: PaintKind;
 }
@@ -40,4 +41,17 @@ export function paintsInStep(step: string, paints: Paint[]): Paint[] {
     })
     .sort((a, b) => a.at - b.at)
     .map(({ paint }) => paint);
+}
+
+export function labelLines(name: string): string[] {
+  const words = name.split(" ");
+  const splits = words.map((_, end) => [
+    words.slice(0, end).join(" "),
+    words.slice(end).join(" "),
+  ]);
+  const longest = (lines: string[]) =>
+    Math.max(...lines.map((line) => line.length));
+  return splits
+    .reduce((best, split) => (longest(split) < longest(best) ? split : best))
+    .filter(Boolean);
 }

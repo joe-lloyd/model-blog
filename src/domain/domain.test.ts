@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   justifyRows,
+  labelLines,
   paintsInStep,
   restOfArmy,
   searchPosts,
@@ -12,7 +13,13 @@ import {
 } from "./index.ts";
 
 function paint(name: string): Paint {
-  return { name, brand: "Army Painter", color: "#000000", kind: "speed" };
+  return {
+    name,
+    brand: "Army Painter",
+    range: null,
+    color: "#000000",
+    kind: "speed",
+  };
 }
 
 function post(name: string, army: ArmyId, tags: string[] = []): PostSummary {
@@ -32,6 +39,12 @@ test("a recipe step finds its paints in the order they are written", () => {
 
 test("a colour word on its own is not taken for a paint", () => {
   assert.deepEqual(paintsInStep("Apply some white", [paint("White")]), []);
+});
+
+test("a paint name fills at most two even lines on its label", () => {
+  assert.deepEqual(labelLines("Hive Dweller Purple"), ["Hive Dweller", "Purple"]);
+  assert.deepEqual(labelLines("Grim Black"), ["Grim", "Black"]);
+  assert.deepEqual(labelLines("White"), ["White"]);
 });
 
 test("the recipe is split from the story around it", () => {

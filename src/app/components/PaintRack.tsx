@@ -1,4 +1,5 @@
 import type { PaintGroup, PaintKind } from "@/domain";
+import { BottleLabel } from "./BottleLabel";
 import { PaintBottle } from "./PaintBottle";
 
 const KIND_LABELS: Record<PaintKind, string> = {
@@ -9,13 +10,9 @@ const KIND_LABELS: Record<PaintKind, string> = {
 };
 
 export function PaintRack({ groups }: { groups: PaintGroup[] }) {
-  const brands = new Set(
-    groups.flatMap((group) => group.paints.map((paint) => paint.brand)),
-  );
   return (
     <section>
       <h2 className="heading">Paints</h2>
-      <p className="mt-2 text-stone">{[...brands].join(" and ")}</p>
       <div className="rack">
         {groups.map((group) => (
           <section key={group.kind}>
@@ -23,8 +20,12 @@ export function PaintRack({ groups }: { groups: PaintGroup[] }) {
             <ul>
               {group.paints.map((paint) => (
                 <li key={paint.name}>
-                  <PaintBottle paint={paint} size="large" />
-                  {paint.name}
+                  <PaintBottle paint={paint} size="large">
+                    <BottleLabel paint={paint} />
+                  </PaintBottle>
+                  <span className="sr-only">
+                    {paint.name}, {paint.brand} {paint.range}
+                  </span>
                 </li>
               ))}
             </ul>

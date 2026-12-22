@@ -13,7 +13,7 @@ The goal is to document painting progress and hopefully provide motivation to pa
 - **Next and previous**: Every model page steps through the rest of its army
 - **Magnifier**: Hover over the main photo on a model page to inspect the brushwork
 - **Photo viewer**: Full-screen viewing with zoom, swipe and keyboard control (PhotoSwipe)
-- **Painting Recipes**: Paints stand on a rack of bottles, and each recipe step shows the bottles it names. One bottle image is tinted with the colour from `src/data/paints.json`, so a new paint needs only a colour
+- **Painting Recipes**: Paints stand on a rack of bottles, and each recipe step shows the bottles it names. One bottle image is tinted with the colour from `src/data/paints.json`, and its label shows the brand, name and range, so a new paint needs only an entry there
 - **MDX Content Management**: Write posts in MDX with frontmatter for metadata
 - **SEO Optimized**: OpenGraph and Twitter Card metadata
 - **Asset Optimization**: Scripts for optimizing images and videos

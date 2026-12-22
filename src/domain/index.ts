@@ -12,6 +12,7 @@ export {
 } from "./post.ts";
 export { justifyRows } from "./rows.ts";
 export {
+  labelLines,
   paintsInStep,
   splitBody,
   type Paint,
