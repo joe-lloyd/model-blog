@@ -6,7 +6,9 @@ const sharp = require("sharp");
 const contentDir = path.join(__dirname, "../src/content");
 const mediaDir = path.join(__dirname, "media-out/images");
 const outputFile = path.join(__dirname, "../src/data/backdrops.json");
-const bucket = "https://modelblogbucket.s3.eu-central-1.amazonaws.com";
+const bucket =
+  process.env.NEXT_PUBLIC_AWS_S3_BUCKET ??
+  "https://modelblogbucket.s3.eu-central-1.amazonaws.com";
 
 const EDGE = 0.02;
 const STOPS = 16;
@@ -14,7 +16,9 @@ const STOPS = 16;
 async function readCover(slug, cover) {
   const local = path.join(mediaDir, slug, `${cover}-small.webp`);
   if (fs.existsSync(local)) return fs.readFileSync(local);
-  const response = await fetch(`${bucket}/images/${slug}/${cover}-small.webp`);
+  const response = await fetch(
+    `${bucket}/images/even/${slug}/${cover}-small.webp`,
+  );
   if (!response.ok) throw new Error(`${slug}/${cover}: ${response.status}`);
   return Buffer.from(await response.arrayBuffer());
 }

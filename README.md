@@ -167,9 +167,13 @@ The build fails with the file name and field when something is missing.
 Images and videos are served from AWS S3 with the following structure:
 
 ```
-/images/{slug}/{imageName}-{size}.webp
+/images/even/{slug}/{imageName}-{size}.webp
 /videos/{slug}/{videoName}.mp4
 ```
+
+The photos in `images/even/` had their blue and brown colour casts evened out in
+December 2026, using the black backdrop as a grey card. The photos as they were
+first uploaded are still in `/images/{slug}/`.
 
 ## 🛠️ Available Scripts
 

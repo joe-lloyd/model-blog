@@ -79,6 +79,7 @@ const uploadFile = async (filePath, s3Path) => {
       Key: s3Path,
       Body: fileContent,
       ContentType: getContentType(filePath),
+      CacheControl: "public, max-age=31536000",
     });
 
     await s3Client.send(command);
@@ -124,7 +125,7 @@ const main = async () => {
 
   try {
     console.log("Uploading images...");
-    await uploadDirectory(directories.images, "images");
+    await uploadDirectory(directories.images, "images/even");
 
     console.log("Uploading videos...");
     await uploadDirectory(directories.videos, "videos");
