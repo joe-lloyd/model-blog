@@ -1,20 +1,9 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import type { Paint, Primer } from "@/domain";
-import { VesselLabel, type VesselShape } from "./VesselLabel";
+import { VesselLabel } from "./VesselLabel";
 
-interface VesselProps {
-  shape: VesselShape;
-  color: string;
-  children: ReactNode;
-}
-
-function Vessel({ shape, color, children }: VesselProps) {
-  const style: CSSProperties & Record<"--paint", string> = { "--paint": color };
-  return (
-    <span className="vessel" data-shape={shape} style={style}>
-      {children}
-    </span>
-  );
+function tint(color: string): CSSProperties & Record<"--paint", string> {
+  return { "--paint": color };
 }
 
 interface PaintBottleProps {
@@ -23,22 +12,21 @@ interface PaintBottleProps {
 }
 
 export function PaintBottle({ paint, size }: PaintBottleProps) {
-  const shape = size === "large" ? "bottle-large" : "bottle-small";
   return (
-    <Vessel shape={shape} color={paint.color}>
+    <span className="vessel" data-shape="bottle" style={tint(paint.color)}>
       <VesselLabel
-        shape={shape}
+        shape="bottle"
         heading={paint.brand}
         name={paint.name}
         footer={size === "large" ? paint.range : null}
       />
-    </Vessel>
+    </span>
   );
 }
 
 export function PrimerCan({ primer }: { primer: Primer }) {
   return (
-    <Vessel shape="can" color={primer.color}>
+    <span className="vessel" data-shape="can" style={tint(primer.color)}>
       <VesselLabel
         shape="can"
         heading="Primer"
@@ -46,6 +34,6 @@ export function PrimerCan({ primer }: { primer: Primer }) {
         footer={null}
       />
       <span className="sr-only">{primer.name} primer, </span>
-    </Vessel>
+    </span>
   );
 }
