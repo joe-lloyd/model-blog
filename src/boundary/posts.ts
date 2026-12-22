@@ -4,11 +4,13 @@ import matter from "gray-matter";
 import { z } from "zod";
 import {
   ARMIES,
+  PRIMER_BASES,
   splitBody,
   type PaintGroup,
   type Photo,
   type PostBody,
   type PostSummary,
+  type PrimerBase,
   type Video,
 } from "../domain/index.ts";
 import { photoBase, photoUrl, videoUrl } from "./media.ts";
@@ -44,6 +46,7 @@ const frontmatterSchema = z.object({
       }),
     )
     .default([]),
+  primer: z.enum(PRIMER_BASES).default("black"),
   airbrushPaints: paintKeys,
   brushPaints: paintKeys,
   speedPaints: paintKeys,
@@ -56,6 +59,7 @@ export interface Post extends PostSummary {
   photos: Photo[];
   videos: Video[];
   paints: PaintGroup[];
+  primer: PrimerBase;
   body: PostBody;
 }
 
@@ -97,6 +101,7 @@ export function getPost(slug: string): Post {
       paintGroup("speed", meta.speedPaints),
       paintGroup("wash", meta.washes),
     ].filter((group) => group.paints.length > 0),
+    primer: meta.primer,
     body: splitBody(content),
   };
 }

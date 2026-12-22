@@ -4,6 +4,7 @@ import {
   justifyRows,
   labelLines,
   paintsInStep,
+  primersInStep,
   restOfArmy,
   searchPosts,
   splitBody,
@@ -39,6 +40,14 @@ test("a recipe step finds its paints in the order they are written", () => {
 
 test("a colour word on its own is not taken for a paint", () => {
   assert.deepEqual(paintsInStep("Apply some white", [paint("White")]), []);
+});
+
+test("a zenith prime uses the dark can first, then white", () => {
+  const names = (step: string, base: "black" | "dark-grey") =>
+    primersInStep(step, base).map(({ name }) => name);
+  assert.deepEqual(names("Zenith prime", "black"), ["Black", "White"]);
+  assert.deepEqual(names("Zenithal priming", "dark-grey"), ["Dark Grey", "White"]);
+  assert.deepEqual(names("Prime the base", "black"), []);
 });
 
 test("a paint name fills at most two even lines on its label", () => {

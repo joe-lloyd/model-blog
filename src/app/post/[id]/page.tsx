@@ -76,7 +76,11 @@ export default async function PostPage({ params }: PageProps) {
           {post.paints.length > 0 && <PaintRack groups={post.paints} />}
           {post.body.recipe && (
             <div className="method">
-              <Recipe source={post.body.recipe} groups={post.paints} />
+              <Recipe
+                source={post.body.recipe}
+                groups={post.paints}
+                primer={post.primer}
+              />
               <BenchPhoto photo={post.cover} />
             </div>
           )}

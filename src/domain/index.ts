@@ -14,9 +14,13 @@ export { justifyRows } from "./rows.ts";
 export {
   labelLines,
   paintsInStep,
+  PRIMER_BASES,
+  primersInStep,
   splitBody,
   type Paint,
   type PaintGroup,
   type PaintKind,
   type PostBody,
+  type Primer,
+  type PrimerBase,
 } from "./recipe.ts";

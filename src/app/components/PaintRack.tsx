@@ -1,6 +1,5 @@
 import type { PaintGroup, PaintKind } from "@/domain";
-import { BottleLabel } from "./BottleLabel";
-import { PaintBottle } from "./PaintBottle";
+import { PaintBottle } from "./Vessel";
 
 const KIND_LABELS: Record<PaintKind, string> = {
   airbrush: "Airbrush",
@@ -20,9 +19,7 @@ export function PaintRack({ groups }: { groups: PaintGroup[] }) {
             <ul>
               {group.paints.map((paint) => (
                 <li key={paint.name}>
-                  <PaintBottle paint={paint} size="large">
-                    <BottleLabel paint={paint} />
-                  </PaintBottle>
+                  <PaintBottle paint={paint} size="large" />
                   <span className="sr-only">
                     {paint.name}, {paint.brand} {paint.range}
                   </span>

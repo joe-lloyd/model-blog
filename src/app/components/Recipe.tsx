@@ -1,8 +1,13 @@
 import { Children, type ReactNode } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { allPaints } from "@/boundary";
-import { paintsInStep, type PaintGroup } from "@/domain";
-import { PaintBottle } from "./PaintBottle";
+import {
+  paintsInStep,
+  primersInStep,
+  type PaintGroup,
+  type PrimerBase,
+} from "@/domain";
+import { PaintBottle, PrimerCan } from "./Vessel";
 
 function plainText(children: ReactNode): string {
   return Children.toArray(children)
@@ -13,9 +18,10 @@ function plainText(children: ReactNode): string {
 interface RecipeProps {
   source: string;
   groups: PaintGroup[];
+  primer: PrimerBase;
 }
 
-export function Recipe({ source, groups }: RecipeProps) {
+export function Recipe({ source, groups, primer }: RecipeProps) {
   const paints = [...groups.flatMap((group) => group.paints), ...allPaints];
   return (
     <section>
@@ -26,7 +32,10 @@ export function Recipe({ source, groups }: RecipeProps) {
           ol: ({ children }) => <ol className="recipe-steps">{children}</ol>,
           li: ({ children }) => (
             <li>
-              <span className="recipe-bottles">
+              <span className="recipe-vessels">
+                {primersInStep(plainText(children), primer).map((can) => (
+                  <PrimerCan key={can.name} primer={can} />
+                ))}
                 {paintsInStep(plainText(children), paints).map((paint) => (
                   <PaintBottle key={paint.name} paint={paint} size="small" />
                 ))}
