@@ -452,6 +452,7 @@ body {
   }
 
   .rack li {
+    position: relative;
     width: 8.5rem;
   }
 
