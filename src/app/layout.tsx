@@ -1,49 +1,50 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Grenze, Grenze_Gotisch } from "next/font/google";
+import type { ReactNode } from "react";
 import "./globals.css";
-import React from "react";
 
-import type { Metadata } from "next";
+const title = "Joe's Painted Models — Miniature Painting Gallery";
+const description =
+  "Joe's miniature painting projects — Warhammer 40k, fantasy models, grimdark conversions and more. Browse the gallery and get inspired to paint your own collection.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://minis.joe-lloyd.com"),
-  title: {
-    default: "Joe's Painted Models — Miniature Painting Gallery",
-    template: "%s | Joe's Painted Models",
-  },
-  description:
-    "Joe's miniature painting projects — Warhammer 40k, fantasy models, grimdark conversions and more. Browse the gallery and get inspired to paint your own collection.",
+  title: { default: title, template: "%s | Joe's Painted Models" },
+  description,
   openGraph: {
+    title,
+    description,
     siteName: "Joe's Painted Models",
     type: "website",
     locale: "en_US",
   },
-  twitter: {
-    card: "summary_large_image",
-  },
+  twitter: { card: "summary_large_image", title, description },
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#0a0b12",
+};
+
+const display = Grenze_Gotisch({
+  variable: "--font-display",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const text = Grenze({
+  variable: "--font-text",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-stone-100 dark:bg-zinc-800 text-gray-900 dark:text-gray-400`}
-      >
-        {children}
-      </body>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${display.variable} ${text.variable}`}
+    >
+      <body>{children}</body>
     </html>
   );
 }

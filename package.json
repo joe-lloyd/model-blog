@@ -9,36 +9,36 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "optimize-videos": "node scripts/optimize-videos.js",
     "optimize-images": "node scripts/optimize-images.js",
     "upload": "node scripts/upload-to-s3.js",
     "map-media": "node scripts/map-images.js",
-    "process-media": "npm run optimize-videos && npm run optimize-images && npm run upload && npm run map-media"
+    "process-media": "pnpm optimize-videos && pnpm optimize-images && pnpm upload && pnpm map-media",
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.962.0",
-    "@mdx-js/loader": "^3.1.0",
-    "@mdx-js/react": "^3.1.0",
-    "@next/mdx": "16.1.1",
+    "@aws-sdk/client-s3": "^3.1194.0",
     "gray-matter": "^4.0.3",
-    "next": "16.1.1",
-    "next-mdx-remote": "^5.0.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-photoswipe-gallery": "^3.0.2"
+    "next": "^16.5.3",
+    "next-mdx-remote": "^6.0.0",
+    "photoswipe": "^5.4.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.1.1",
-    "postcss": "^8",
-    "sharp": "^0.33.5",
-    "tailwindcss": "^3.4.1",
-    "typescript": "^5"
-  }
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "postcss": "^8.5.35",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@12.29.0"
 }

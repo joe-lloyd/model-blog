@@ -1,143 +1,93 @@
-import fs from "fs";
-import path from "path";
-import matter from "gray-matter";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import ImageGallery from "../../components/ImageGallery";
-import Hero from "@/app/components/Hero";
-import React from "react";
-import VideoGallery from "@/app/components/VideoGallery";
-import TitleWithUnderline from "@/app/components/TitleWithUnderline";
-import PaintingRecipe from "@/app/components/PaintingRecipe";
-import { MDXComponents } from "mdx/types";
-import type { Metadata, ResolvingMetadata } from "next";
-import paintsData from "@/data/paints.json";
-
-interface Paint {
-  name: string;
-  brand: string;
-  range?: string;
-  color?: string;
-}
+import { getPost, getSlugs, getSummaries, photoUrl } from "@/boundary";
+import { armyLabel, restOfArmy } from "@/domain";
+import { ArmyLinks } from "../../components/ArmyLinks";
+import { ModelRows } from "../../components/ModelRows";
+import { PaintRack } from "../../components/PaintRack";
+import { PhotoViewer } from "../../components/PhotoViewer";
+import { PostMedia } from "../../components/PostMedia";
+import { Recipe } from "../../components/Recipe";
+import { Stage } from "../../components/Stage";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-const contentDirectory = path.join(process.cwd(), "src/content");
+export const dynamicParams = false;
 
-function getPostData(id: string) {
-  const filePath = path.join(contentDirectory, `${id}.mdx`);
-
-  const fileContents = fs.readFileSync(filePath, "utf8");
-
-  const { content, data: metadata } = matter(fileContents);
-
-  return { content, metadata };
+export function generateStaticParams() {
+  return getSlugs().map((id) => ({ id }));
 }
 
-export async function generateMetadata(
-  { params }: PageProps,
-  parent: ResolvingMetadata,
-): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-
-  // Fetch post data (content and metadata)
-  const { metadata } = getPostData(id);
-
-  // Use coverImage if it exists, otherwise fall back to the first image
-  const coverImageName =
-    metadata.coverImage ||
-    (metadata.imageNames && metadata.imageNames[0]?.name);
-
-  const images = [];
-  if (coverImageName) {
-    const s3Bucket = process.env.NEXT_PUBLIC_AWS_S3_BUCKET;
-    // Use small for social sharing — well under WhatsApp's 600KB limit
-    const imageUrl = `${s3Bucket}/images/${id}/${coverImageName}-small.webp`;
-    images.push({
-      url: imageUrl,
-      width: 600,
-      height: 450,
-      alt: metadata.title,
-    });
-  }
-
+  const { title, maker, cover } = getPost(id);
+  const url = photoUrl(id, cover.name, "small");
   return {
-    title: metadata.title,
-    description: metadata.description,
+    title,
+    description: maker,
     openGraph: {
-      title: metadata.title,
-      description: metadata.description,
-      images: images.length > 0 ? images : undefined,
+      title,
+      description: maker,
+      images: [{ url, width: 600, height: 450, alt: title }],
       type: "article",
     },
     twitter: {
       card: "summary_large_image",
-      title: metadata.title,
-      description: metadata.description,
-      images: images.length > 0 ? [images[0].url] : undefined,
+      title,
+      description: maker,
+      images: [url],
     },
   };
 }
 
-import RecipeBlock from "@/app/components/RecipeBlock";
-
-const overrideComponents: MDXComponents = {
-  p: (props) => (
-    <p
-      className="text-gray-700 dark:text-gray-200 pt-5 pb-10 text-2xl"
-      {...props}
-    >
-      {props.children}
-    </p>
-  ),
-  RecipeBlock,
-};
-
-const paints = paintsData as Record<string, Paint>;
-
-function resolvePaints(paintKeys?: string[]): Paint[] | undefined {
-  if (!paintKeys || !Array.isArray(paintKeys)) return undefined;
-  return paintKeys
-    .map((key) => paints[key])
-    .filter((paint): paint is Paint => !!paint);
-}
-
-export default async function Page({ params }: PageProps) {
+export default async function PostPage({ params }: PageProps) {
   const { id } = await params;
-
-  const { content, metadata } = getPostData(id);
-
-  const airbrushPaints = resolvePaints(metadata.airbrushPaints);
-  const brushPaints = resolvePaints(metadata.brushPaints);
-  const speedPaints = resolvePaints(metadata.speedPaints);
-  const washes = resolvePaints(metadata.washes);
+  const post = getPost(id);
+  const otherPhotos = post.photos.filter((photo) => photo !== post.cover);
+  const related = restOfArmy(getSummaries(), id);
 
   return (
-    <div className="mb-8">
-      <Hero title={metadata.title} description={metadata.description} />
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p className="text-gray-500 dark:text-gray-200 sm:pt-5 md:pt-8 lg:pt-10 text-xl">
-          {metadata.date}
-        </p>
-        {!!(metadata.videoNames && metadata.videoNames.length) && (
-          <>
-            <TitleWithUnderline title="Videos" />
-            <VideoGallery videoNames={metadata.videoNames} slug={id} />
-          </>
-        )}
-        <TitleWithUnderline title="Images" />
-        <ImageGallery imageNames={metadata.imageNames} slug={id} />
-        <MDXRemote source={content} components={overrideComponents} />
-        {(airbrushPaints || brushPaints || speedPaints || washes) && (
-          <PaintingRecipe
-            airbrushPaints={airbrushPaints}
-            brushPaints={brushPaints}
-            speedPaints={speedPaints}
-            washes={washes}
+    <>
+      <nav aria-label="Site" className="site-bar">
+        <Link href="/" className="font-display text-2xl text-bone">
+          Joe’s Painted Models
+        </Link>
+        <div className="hidden sm:block">
+          <ArmyLinks />
+        </div>
+      </nav>
+      <main className="pb-32">
+        <PhotoViewer>
+          <Stage
+            slug={id}
+            name={post.name}
+            maker={post.maker}
+            date={post.date}
+            cover={post.cover}
           />
+          <div className="story">
+            <MDXRemote source={post.body.story} />
+          </div>
+          <div className="px-gutter">
+            <PostMedia name={post.name} photos={otherPhotos} videos={post.videos} />
+          </div>
+        </PhotoViewer>
+        <div className="bench">
+          {post.body.recipe && (
+            <Recipe source={post.body.recipe} groups={post.paints} />
+          )}
+          {post.paints.length > 0 && <PaintRack groups={post.paints} />}
+        </div>
+        {related.length > 0 && (
+          <section className="px-gutter pt-24">
+            <h2 className="heading mb-6">More {armyLabel(post.army)}</h2>
+            <ModelRows posts={related} transition="none" limit={1} />
+          </section>
         )}
-      </div>
-    </div>
+      </main>
+    </>
   );
 }
