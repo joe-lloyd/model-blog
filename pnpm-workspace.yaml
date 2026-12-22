@@ -1,0 +1,6 @@
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+dangerouslyAllowAllBuilds: false
+allowBuilds:
+  sharp: false
+  unrs-resolver: false

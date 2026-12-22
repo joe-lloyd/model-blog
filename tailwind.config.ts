@@ -1,17 +1,20 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./src/**/*.{ts,tsx,mdx}"],
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        pitch: "var(--pitch)",
+        haze: "var(--haze)",
+        bone: "var(--bone)",
+        stone: "var(--stone)",
       },
+      fontFamily: {
+        display: "var(--font-display)",
+        text: "var(--font-text)",
+      },
+      spacing: { gutter: "var(--gutter)" },
     },
   },
   plugins: [],

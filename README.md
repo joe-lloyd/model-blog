@@ -2,29 +2,30 @@
 
 # Model Blog
 
-A personal blog showcasing miniature painting projects built with Next.js 15, TypeScript, and Tailwind CSS. This is a JAMstack blog that uses MDX for content management, making it easy to maintain and update without a traditional CMS.
+A personal blog showcasing miniature painting projects built with Next.js 16, TypeScript, and Tailwind CSS. This is a JAMstack blog that uses MDX for content management, making it easy to maintain and update without a traditional CMS.
 
 The goal is to document painting progress and hopefully provide motivation to paint more models!
 
 ## 🚀 Features
 
+- **Line-up**: The home page opens on cut-out models standing on one shelf; each links to its page
+- **Armies and search**: Models are grouped by army. Search covers name, army, maker and tags, and stays in the URL so Back restores it
+- **Next and previous**: Every model page steps through the rest of its army
+- **Magnifier**: Hover over the main photo on a model page to inspect the brushwork
+- **Photo viewer**: Full-screen viewing with zoom, swipe and keyboard control (PhotoSwipe)
+- **Painting Recipes**: Each recipe step shows a swatch of the paints it names
 - **MDX Content Management**: Write posts in MDX with frontmatter for metadata
-- **Image Galleries**: Photoswipe gallery integration for showcasing painted miniatures
-- **Video Support**: Embedded video galleries for painting process videos
-- **Painting Recipes**: Document painting steps, paints used, and techniques
-- **Tag-based Organization**: Categorize projects with tags
-- **Dark Mode Support**: Automatic dark mode theming
 - **SEO Optimized**: OpenGraph and Twitter Card metadata
 - **Asset Optimization**: Scripts for optimizing images and videos
 - **S3 Integration**: Upload optimized assets to AWS S3
 
 ## 🏗️ Tech Stack
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
-- **Content**: MDX with gray-matter for frontmatter
-- **Image Gallery**: react-photoswipe-gallery
+- **Content**: MDX with gray-matter for frontmatter, validated with Zod at build time
+- **Photo viewer**: PhotoSwipe
 - **Deployment**: Netlify
 
 ## 🎯 Getting Started
@@ -32,13 +33,13 @@ The goal is to document painting progress and hopefully provide motivation to pa
 First, install dependencies:
 
 ```bash
-npm install
+pnpm install --ignore-scripts
 ```
 
 Then run the development server:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to see the blog.
@@ -54,10 +55,16 @@ Content is stored in `src/content/` as MDX files. Each file represents a blog po
 slug: my-project-slug
 date: January 2026
 title: My Awesome Project
+army: tyranids
+name: Awesome Project
 description: A brief description of the project
 imageNames:
   - name: image1
+    width: 1920
+    height: 1440
   - name: image2
+    width: 1920
+    height: 2560
 tags:
   - tag1
   - tag2
@@ -66,41 +73,55 @@ tags:
 
 ### Adding Painting Recipes
 
-To document your painting process, add `paintingSteps` and/or `techniques` to your frontmatter:
+List the paints in the frontmatter by their key in `src/data/paints.json`:
 
 ```yaml
----
-# ... other frontmatter
-paintingSteps:
-  - step: Priming
-    description: How you primed the model
-    paints:
-      - name: Paint Name
-        brand: Brand Name
-        range: Product Range (optional)
-  - step: Base Coating
-    description: Base coat application
-    paints:
-      - name: Another Paint
-        brand: Brand Name
-techniques:
-  - Airbrush priming
-  - Dry brushing
-  - Edge highlighting
----
+airbrushPaints:
+  - matt-gray-ap
+brushPaints:
+  - worn-stone-ap
+speedPaints:
+  - grim-black-ap-speed
+washes:
+  - strong-tone-ap-wash
 ```
+
+Then write the steps in the body:
+
+```mdx
+<RecipeBlock>
+
+Recipe Steps
+
+1. Zenith prime
+2. Grim Black speed paint for the carapace
+
+</RecipeBlock>
+```
+
+A step shows a swatch for every paint it mentions by its full name.
+
+### Adding a Model to the Line-up
+
+Put a transparent WebP cut-out in `public/images/lineup/` and add an entry to
+`src/app/components/figures.ts`. `x` and `floor` place it on the shelf, `scale`
+sets its height, and `hit` is the polygon that reacts to the pointer.
 
 ### Supported Fields
 
 - `slug`: Unique identifier for the post (required)
-- `title`: Post title (required)
-- `description`: Short description (required)
-- `date`: Publication date (required)
-- `imageNames`: Array of image names (required)
-- `videoNames`: Array of video names (optional)
-- `tags`: Array of tags for categorization (optional)
-- `paintingSteps`: Structured painting process (optional)
-- `techniques`: List of techniques used (optional)
+- `title`: Full title, used for search engines and link previews (required)
+- `name`: Short name shown on the site (required)
+- `army`: `tyranids`, `blood-bowl`, `dark-elves` or `orks-and-chaos` (required; add new ones to `ARMIES` in `src/domain/post.ts`)
+- `description`: Short description, such as who made the model (required)
+- `date`: Month and year, such as `January 2026` (required)
+- `imageNames`: Images with their width and height; `map-media` writes these (required)
+- `coverImage`: Name of the image to lead with (optional, defaults to the first)
+- `videoNames`: Videos with their poster, width and height; `map-media` writes these (optional)
+- `tags`: Array of tags used by search (optional)
+- `airbrushPaints`, `brushPaints`, `speedPaints`, `washes`: Paint keys (optional)
+
+The build fails with the file name and field when something is missing.
 
 ## 🎨 Assets
 
@@ -110,7 +131,7 @@ techniques:
 2. Run the optimization script:
 
    ```bash
-   npm run optimize-images
+   pnpm optimize-images
    ```
 
    This creates multiple sizes (small, medium, large) in WebP format
@@ -118,7 +139,7 @@ techniques:
 3. Upload to S3:
 
    ```bash
-   npm run upload
+   pnpm upload
    ```
 
 ### Video Workflow
@@ -127,7 +148,7 @@ techniques:
 2. Run the video optimization script:
 
    ```bash
-   npm run optimize-videos
+   pnpm optimize-videos
    ```
 
    You may need to install ffmpeg first: `brew install ffmpeg`
@@ -135,7 +156,7 @@ techniques:
 3. Upload to S3:
 
    ```bash
-   npm run upload
+   pnpm upload
    ```
 
 ### S3 Bucket Structure
@@ -149,14 +170,17 @@ Images and videos are served from AWS S3 with the following structure:
 
 ## 🛠️ Available Scripts
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
-- `npm run type-check` - Run TypeScript type checking
-- `npm run optimize-images` - Optimize images for web
-- `npm run optimize-videos` - Optimize videos for web
-- `npm run upload` - Upload assets to S3
+- `pnpm dev` - Start development server
+- `pnpm build` - Build for production
+- `pnpm start` - Start production server
+- `pnpm lint` - Run ESLint
+- `pnpm type-check` - Run TypeScript type checking
+- `pnpm test` - Run the domain tests
+- `pnpm optimize-images` - Optimize images for web
+- `pnpm optimize-videos` - Optimize videos for web
+- `pnpm upload` - Upload assets to S3
+- `pnpm map-media` - Write image and video sizes into the posts
+- `pnpm process-media` - Run all four media steps in order
 
 ## 📦 Project Structure
 
@@ -164,11 +188,15 @@ Images and videos are served from AWS S3 with the following structure:
 model-blog/
 ├── src/
 │   ├── app/
-│   │   ├── components/     # React components
-│   │   ├── post/[id]/      # Dynamic post pages
+│   │   ├── components/     # Line-up, stage, recipe and the other page parts
+│   │   ├── post/[id]/      # Model pages
 │   │   ├── layout.tsx      # Root layout
 │   │   └── page.tsx        # Homepage
-│   └── content/            # MDX blog posts
+│   ├── boundary/           # Reads and validates posts, paints and media URLs
+│   ├── domain/             # Grouping, search, photo rows and recipe matching
+│   ├── ui/                 # Shared UI primitives
+│   ├── data/               # Paint catalogue
+│   └── content/            # MDX posts
 ├── public/                 # Static assets
 ├── scripts/                # Utility scripts
 │   ├── optimize-images.js
@@ -192,7 +220,7 @@ Set the following environment variables for S3 uploads:
 
 For the Next.js app:
 
-- `NEXT_PUBLIC_AWS_S3_BUCKET` - Public URL to your S3 bucket
+- `NEXT_PUBLIC_AWS_S3_BUCKET` - Public URL of the S3 bucket (optional, defaults to the live one)
 
 ## 📄 License
 
