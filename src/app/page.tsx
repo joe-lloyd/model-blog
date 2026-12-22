@@ -34,14 +34,18 @@ export const metadata: Metadata = {
   },
 };
 
+function feature(id: string, imageName: string) {
+  const { preview, photos } = projectById(id);
+  const cover = photos.find((photo) => photo.path.endsWith("/" + imageName));
+  return { ...preview, cover: cover ?? preview.cover };
+}
+
 export default function Home() {
-  const havoc = projectById("opr-havoc-brothers");
-  const elves = projectById("bloodbowl-woodelves");
   const slides = [
-    { ...havoc.preview, cover: havoc.photos[2] ?? havoc.preview.cover },
+    feature("opr-havoc-brothers", "20260118_220854"),
     projectById("40k-tyranids-raveners").preview,
-    { ...elves.preview, cover: elves.photos[6] ?? elves.preview.cover },
+    feature("bloodbowl-woodelves", "7"),
     projectById("40k-darkelves-wyches").preview,
   ];
-  return <Gallery projects={projects.map(project => project.preview)} slides={slides} />;
+  return <Gallery projects={projects.map((project) => project.preview)} slides={slides} />;
 }

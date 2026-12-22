@@ -11,9 +11,13 @@ function subscribe(update: () => void) {
 }
 
 export function useGalleryLocation() {
-  const search = useSyncExternalStore(subscribe, () => location.search, () => "");
+  const search = useSyncExternalStore(
+    subscribe,
+    () => location.search,
+    () => "",
+  );
   const params = new URLSearchParams(search);
-  const category = games.find(game => game === params.get("game")) ?? "All projects";
+  const category = games.find((game) => game === params.get("game")) ?? "All projects";
   function update(values: Record<string, string>) {
     const url = new URL(location.href);
     for (const [key, value] of Object.entries(values)) {

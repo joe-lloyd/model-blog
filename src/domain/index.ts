@@ -21,13 +21,17 @@ export type Preview = {
   count: number;
 };
 
-export const games = ["Warhammer 40K", "Blood Bowl", "Fantasy", "One Page Rules"];
+const systems = {
+  "40k": "Warhammer 40K",
+  bloodbowl: "Blood Bowl",
+  fantasy: "Fantasy",
+  opr: "One Page Rules",
+};
+
+export const games = Object.values(systems);
 
 export function gameFor(id: string) {
-  if (id.startsWith("40k-")) return "Warhammer 40K";
-  if (id.startsWith("bloodbowl-")) return "Blood Bowl";
-  if (id.startsWith("opr-")) return "One Page Rules";
-  return "Fantasy";
+  return Object.entries(systems).find(([key]) => id.startsWith(key + "-"))?.[1] ?? "Other";
 }
 
 function normalize(text: string) {
@@ -37,5 +41,5 @@ function normalize(text: string) {
 export function matches(project: Preview, query: string) {
   const values = [project.name, project.title, project.game, project.id, ...project.tags];
   const index = values.map(normalize).join(" ");
-  return query.split(/\s+/).every(word => index.includes(normalize(word)));
+  return query.split(/\s+/).every((word) => index.includes(normalize(word)));
 }

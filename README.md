@@ -55,9 +55,11 @@ slug: my-project-slug
 date: January 2026
 title: My Awesome Project
 description: A brief description of the project
+coverImage: image1
 imageNames:
   - name: image1
-  - name: image2
+    width: 1920
+    height: 1440
 tags:
   - tag1
   - tag2
@@ -66,41 +68,13 @@ tags:
 
 ### Adding Painting Recipes
 
-To document your painting process, add `paintingSteps` and/or `techniques` to your frontmatter:
+Use a `<RecipeBlock>` around a Markdown list in the MDX body. The frontmatter fields
+`airbrushPaints`, `brushPaints`, `speedPaints` and `washes` take lists of keys from
+`src/data/paints.json`. See `src/content/40k-tyranids-lictor.mdx` for an example.
 
-```yaml
----
-# ... other frontmatter
-paintingSteps:
-  - step: Priming
-    description: How you primed the model
-    paints:
-      - name: Paint Name
-        brand: Brand Name
-        range: Product Range (optional)
-  - step: Base Coating
-    description: Base coat application
-    paints:
-      - name: Another Paint
-        brand: Brand Name
-techniques:
-  - Airbrush priming
-  - Dry brushing
-  - Edge highlighting
----
-```
-
-### Supported Fields
-
-- `slug`: Unique identifier for the post (required)
-- `title`: Post title (required)
-- `description`: Short description (required)
-- `date`: Publication date (required)
-- `imageNames`: Array of image names (required)
-- `videoNames`: Array of video names (optional)
-- `tags`: Array of tags for categorization (optional)
-- `paintingSteps`: Structured painting process (optional)
-- `techniques`: List of techniques used (optional)
+The file name determines the URL and the game filter. Use the prefix `40k-`,
+`bloodbowl-`, `fantasy-` or `opr-`. The home page selects featured photos in
+`src/app/page.tsx`. Change `picks` in `src/boundary/index.ts` to reorder the first row.
 
 ## 🎨 Assets
 
@@ -144,7 +118,7 @@ Images and videos are served from AWS S3 with the following structure:
 
 ```
 /images/{slug}/{imageName}-{size}.webp
-/videos/{slug}/{videoName}.mp4
+/videos/{slug}/{videoName}.webm
 ```
 
 ## 🛠️ Available Scripts
@@ -164,12 +138,15 @@ Images and videos are served from AWS S3 with the following structure:
 model-blog/
 ├── src/
 │   ├── app/
-│   │   ├── components/     # React components
 │   │   ├── post/[id]/      # Dynamic post pages
 │   │   ├── layout.tsx      # Root layout
 │   │   └── page.tsx        # Homepage
+│   ├── boundary/           # Post and paint loading
+│   ├── domain/             # Game grouping and project search
+│   ├── gallery/            # Gallery controls and featured projects
+│   ├── project/            # Project viewer and painting notes
+│   ├── ui/                 # Shared controls and images
 │   └── content/            # MDX blog posts
-├── public/                 # Static assets
 ├── scripts/                # Utility scripts
 │   ├── optimize-images.js
 │   ├── optimize-videos.js

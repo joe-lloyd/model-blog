@@ -13,13 +13,17 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const { description, preview: { title, cover } } = projectById(id);
+  const {
+    description,
+    preview: { title, cover },
+  } = projectById(id);
   const url = cover.path + "-small.webp";
   return {
     title,
     description,
     openGraph: {
-      title, description,
+      title,
+      description,
       images: [{ url, width: 600, height: 450, alt: title }],
       type: "article",
     },

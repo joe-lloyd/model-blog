@@ -16,9 +16,18 @@ export function Picture({ photo, alt, sizes, eager }: Props) {
     `${path}-large.webp ${Math.round(1200 * ratio)}w`,
     `${path}-extraLarge.webp ${Math.round(1920 * ratio)}w`,
   ];
-  return <picture>
-    <source srcSet={sources.join(", ")} sizes={sizes} />
-    <Image unoptimized src={path + "-small.webp"} alt={alt} width={width} height={height}
-      loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} />
-  </picture>;
+  return (
+    <picture>
+      <source srcSet={sources.join(", ")} sizes={sizes} />
+      <Image
+        unoptimized
+        src={path + "-small.webp"}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : "auto"}
+      />
+    </picture>
+  );
 }
