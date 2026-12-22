@@ -16,7 +16,7 @@ function paint(name: string): Paint {
 }
 
 function post(name: string, army: ArmyId, tags: string[] = []): PostSummary {
-  const cover = { name: "1", width: 4, height: 3, tile: "", full: "" };
+  const cover = { name: "1", width: 4, height: 3, src: "", full: "" };
   const maker = "Metal model by Games Workshop";
   return { slug: name, name, title: name, army, maker, tags, cover };
 }

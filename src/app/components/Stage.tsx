@@ -1,31 +1,21 @@
 import { ViewTransition, type CSSProperties } from "react";
 import Image from "next/image";
-import type { Photo } from "@/domain";
+import type { Backdrop, Photo } from "@/domain";
 import { Loupe } from "./Loupe";
+import { TILE_SIZES } from "./ModelTile";
 
-const BACKDROP_SIDES = {
-  left: "stage-backdrop-left",
-  right: "stage-backdrop-right",
-};
+type StageStyle = CSSProperties &
+  Record<"--ratio" | "--edge" | "--left" | "--right", number | string>;
 
-interface BackdropProps {
-  cover: Photo;
-  side: keyof typeof BACKDROP_SIDES;
-}
-
-function Backdrop({ cover, side }: BackdropProps) {
-  return (
-    <div className={`stage-backdrop ${BACKDROP_SIDES[side]}`}>
-      <Image
-        src={cover.tile}
-        alt=""
-        width={cover.width}
-        height={cover.height}
-        sizes="30vw"
-        loading="eager"
-      />
-    </div>
-  );
+function stageStyle(cover: Photo, backdrop: Backdrop | null): StageStyle {
+  const ratio = cover.width / cover.height;
+  const pitch = "var(--pitch), var(--pitch)";
+  return {
+    "--ratio": ratio,
+    "--edge": ratio < 1 ? "12%" : "5%",
+    "--left": `linear-gradient(${backdrop?.left.join(", ") ?? pitch})`,
+    "--right": `linear-gradient(${backdrop?.right.join(", ") ?? pitch})`,
+  };
 }
 
 interface StageProps {
@@ -34,30 +24,36 @@ interface StageProps {
   maker: string;
   date: string;
   cover: Photo;
+  backdrop: Backdrop | null;
 }
 
-export function Stage({ slug, name, maker, date, cover }: StageProps) {
-  const ratio = cover.width / cover.height;
-  const style: CSSProperties & Record<"--ratio" | "--edge", number | string> = {
-    "--ratio": ratio,
-    "--edge": ratio < 1 ? "12%" : "5%",
-  };
+export function Stage({ slug, name, maker, date, cover, backdrop }: StageProps) {
+  const { src, width, height } = cover;
   return (
-    <header className="stage" style={style}>
+    <header className="stage" style={stageStyle(cover, backdrop)}>
       <div className="stage-photo">
-        <Backdrop cover={cover} side="left" />
-        <Backdrop cover={cover} side="right" />
         <Loupe photo={cover} label={`Enlarge ${name}`}>
           <ViewTransition name={`cover-${slug}`} share="morph" default="none">
-            <Image
-              src={cover.full}
-              alt={name}
-              width={cover.width}
-              height={cover.height}
-              preload
-              sizes={`(max-width: 640px) 100vw, calc(86svh * ${ratio.toFixed(2)})`}
-              className="stage-image"
-            />
+            <div className="stage-image">
+              <Image
+                src={src}
+                alt=""
+                width={width}
+                height={height}
+                sizes={TILE_SIZES}
+                loading="eager"
+                decoding="sync"
+              />
+              <Image
+                src={src}
+                alt={name}
+                width={width}
+                height={height}
+                sizes="(max-width: 640px) 100vw, (max-aspect-ratio: 4/3) 100vw, 115svh"
+                loading="eager"
+                fetchPriority="high"
+              />
+            </div>
           </ViewTransition>
         </Loupe>
       </div>

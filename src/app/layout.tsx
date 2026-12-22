@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Grenze, Grenze_Gotisch } from "next/font/google";
 import type { ReactNode } from "react";
+import { preconnect } from "react-dom";
+import { mediaOrigin } from "@/boundary";
 import "./globals.css";
 
 const title = "Joe's Painted Models — Miniature Painting Gallery";
@@ -38,12 +40,9 @@ const text = Grenze({
 });
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  preconnect(mediaOrigin);
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${display.variable} ${text.variable}`}
-    >
+    <html lang="en" className={`${display.variable} ${text.variable}`}>
       <body>{children}</body>
     </html>
   );

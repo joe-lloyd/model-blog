@@ -5,13 +5,13 @@ export {
   restOfArmy,
   searchPosts,
   type ArmyId,
+  type Backdrop,
   type Photo,
   type PostSummary,
   type Video,
 } from "./post.ts";
 export { justifyRows } from "./rows.ts";
 export {
-  isPrimingStep,
   paintsInStep,
   splitBody,
   type Paint,

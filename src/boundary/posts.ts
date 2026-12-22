@@ -11,7 +11,7 @@ import {
   type PostSummary,
   type Video,
 } from "../domain/index.ts";
-import { photoUrl, videoUrl } from "./media.ts";
+import { photoBase, photoUrl, videoUrl } from "./media.ts";
 import { paintGroup } from "./paints.ts";
 
 const contentDirectory = path.join(process.cwd(), "src/content");
@@ -69,7 +69,7 @@ export function getPost(slug: string): Post {
   const meta = parsed.data;
   const photos = meta.imageNames.map((image) => ({
     ...image,
-    tile: photoUrl(slug, image.name, "large"),
+    src: photoBase(slug, image.name),
     full: photoUrl(slug, image.name, "extraLarge"),
   }));
   const cover = photos.find((photo) => photo.name === meta.coverImage);

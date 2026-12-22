@@ -13,7 +13,7 @@ The goal is to document painting progress and hopefully provide motivation to pa
 - **Next and previous**: Every model page steps through the rest of its army
 - **Magnifier**: Hover over the main photo on a model page to inspect the brushwork
 - **Photo viewer**: Full-screen viewing with zoom, swipe and keyboard control (PhotoSwipe)
-- **Painting Recipes**: Each recipe step shows a swatch of the paints it names
+- **Painting Recipes**: Paints stand on a rack of bottles, and each recipe step shows the bottles it names. One bottle image is tinted with the colour from `src/data/paints.json`, so a new paint needs only a colour
 - **MDX Content Management**: Write posts in MDX with frontmatter for metadata
 - **SEO Optimized**: OpenGraph and Twitter Card metadata
 - **Asset Optimization**: Scripts for optimizing images and videos
@@ -99,13 +99,16 @@ Recipe Steps
 </RecipeBlock>
 ```
 
-A step shows a swatch for every paint it mentions by its full name.
+A step shows a bottle for every paint it mentions by its full name.
 
 ### Adding a Model to the Line-up
 
-Put a transparent WebP cut-out in `public/images/lineup/` and add an entry to
-`src/app/components/figures.ts`. `x` and `floor` place it on the shelf, `scale`
-sets its height, and `hit` is the polygon that reacts to the pointer.
+Put a transparent WebP cut-out in `public/images/lineup/`, plus a copy at about
+half size named `{name}-small.webp`. The model fills the top two thirds of the
+image and its reflection fills the rest. Add an entry to
+`src/app/components/figures.ts`: `width` and `height` are the size of the model
+without its reflection, `x` and `floor` place it on the shelf, `scale` sets its
+height, and `hit` is the polygon that reacts to the pointer.
 
 ### Supported Fields
 
@@ -180,7 +183,8 @@ Images and videos are served from AWS S3 with the following structure:
 - `pnpm optimize-videos` - Optimize videos for web
 - `pnpm upload` - Upload assets to S3
 - `pnpm map-media` - Write image and video sizes into the posts
-- `pnpm process-media` - Run all four media steps in order
+- `pnpm map-backdrops` - Sample the edges of each cover photo, so its backdrop can fill the page
+- `pnpm process-media` - Run all five media steps in order
 
 ## 📦 Project Structure
 

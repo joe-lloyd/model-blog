@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { justifyRows, type Photo, type Video } from "@/domain";
+import { TILE_SIZES } from "./ModelTile";
 import { PhotoCell, PhotoRow, PhotoRows, ZoomLink } from "@/ui";
 
 function PostVideo({ video, label }: { video: Video; label: string }) {
@@ -20,11 +21,11 @@ function PostPhoto({ photo, label }: { photo: Photo; label: string }) {
   return (
     <ZoomLink photo={photo} className="block">
       <Image
-        src={photo.tile}
+        src={photo.src}
         alt={label}
         width={photo.width}
         height={photo.height}
-        sizes="(max-width: 640px) 100vw, 40vw"
+        sizes={TILE_SIZES}
         className="cell-media"
       />
     </ZoomLink>

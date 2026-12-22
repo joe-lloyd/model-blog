@@ -10,12 +10,16 @@
   --stone: #a9a598;
   --gutter: clamp(16px, 3.4vw, 56px);
   --row: clamp(210px, 25vw, 400px);
-  --swatch-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 36' preserveAspectRatio='none'%3E%3Cpath d='M3 9C10 4 22 6 33 4s18 0 22 3c3 2-1 4 1 7s-2 5 0 8-3 6-9 6-17 1-26 3S6 32 4 28s2-5 0-9 1-7-1-10z'/%3E%3C/svg%3E");
+  --vertical-fade: linear-gradient(
+    var(--pitch),
+    transparent 14%,
+    transparent 74%,
+    var(--pitch) 98%
+  );
 }
 
 html {
   background: var(--pitch);
-  scroll-behavior: smooth;
 }
 
 body {
@@ -108,45 +112,76 @@ body {
     margin-bottom: 5rem;
   }
 
+  .lineup-shelf::before,
+  .lineup-shelf::after {
+    position: absolute;
+    inset: 0 0 -5rem;
+    z-index: 1;
+    background: linear-gradient(transparent, rgb(10 11 18 / 0.76) 24%);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .lineup-shelf::before {
+    background: linear-gradient(transparent, var(--pitch) 24%);
+    animation: lights-on 1100ms 200ms ease-in-out backwards;
+  }
+
+  .lineup-shelf::after {
+    transition: opacity 220ms ease-out;
+  }
+
+  .lineup-shelf:has(.figure:hover, .figure:focus-visible)::after {
+    opacity: 1;
+  }
+
   .figure:focus-visible {
     outline: none;
   }
 
-  .figure:focus-visible .figure-body {
-    outline: 2px solid var(--bone);
-    outline-offset: 4px;
-  }
-
-  .figure-body {
+  .figure-place {
     position: absolute;
     bottom: calc(var(--floor) * 1%);
     left: calc(var(--x) * 1%);
     height: calc(var(--scale) * 1%);
     aspect-ratio: var(--ratio);
     translate: -50% 0;
-    pointer-events: none;
-    transition: filter 260ms ease-out;
-    -webkit-box-reflect: below -0.3vw
-      linear-gradient(transparent 72%, rgb(0 0 0 / 0.3));
   }
 
-  .figure-body img {
-    width: 100%;
-    height: 100%;
-    animation: lights-on 900ms ease-out both;
-    animation-delay: calc(350ms + var(--from-centre) * 18ms);
+  .figure-image {
+    --reflected: 1.5;
+    bottom: calc((var(--floor) - var(--scale) * (var(--reflected) - 1)) * 1%);
+    z-index: 0;
+    width: auto;
+    max-width: none;
+    height: calc(var(--scale) * var(--reflected) * 1%);
+    aspect-ratio: calc(var(--ratio) / var(--reflected));
+    pointer-events: none;
+    transition: z-index 220ms step-end;
+  }
+
+  .figure:hover .figure-image,
+  .figure:focus-visible .figure-image {
+    z-index: 2;
+    transition: none;
   }
 
   .figure-hit {
-    position: absolute;
-    inset: 0;
-    pointer-events: auto;
+    z-index: 4;
+  }
+
+  .figure:focus-visible .figure-hit {
+    outline: 2px solid var(--bone);
+    outline-offset: 4px;
+    clip-path: none !important;
   }
 
   .figure-name {
     position: absolute;
     top: calc(100% + 0.75rem);
     left: clamp(9rem, calc(var(--x) * 1%), 100% - 9rem);
+    z-index: 3;
     translate: -50% 0;
     font-family: var(--font-display), Georgia, serif;
     font-size: 2.25rem;
@@ -157,15 +192,8 @@ body {
     transition: opacity 160ms ease-out;
   }
 
-  .lineup-shelf:has(.figure:hover) .figure:not(:hover) .figure-body,
-  .lineup-shelf:not(:has(.figure:hover)):has(.figure:focus-visible)
-    .figure:not(:focus-visible)
-    .figure-body {
-    filter: brightness(0.28);
-  }
-
   .figure:hover .figure-name,
-  .lineup-shelf:not(:has(.figure:hover)) .figure:focus-visible .figure-name {
+  .figure:focus-visible .figure-name {
     opacity: 1;
   }
 
@@ -190,7 +218,12 @@ body {
 
   .tile {
     display: block;
-    transition: filter 260ms ease-out;
+  }
+
+  .tile:hover .tile-name {
+    text-decoration: underline;
+    text-decoration-color: var(--haze);
+    text-underline-offset: 0.2em;
   }
 
   .tile-photo,
@@ -211,86 +244,64 @@ body {
     line-height: 1.2;
   }
 
-  .photo-rows:has(.tile:hover) .tile:not(:hover) {
-    filter: brightness(0.4);
-  }
-
   .stage {
-    --fade: linear-gradient(transparent, black 14%, black 74%, transparent 98%);
     margin-top: -2.5rem;
     overflow: hidden;
-  }
-
-  .stage-backdrop {
-    position: absolute;
-    inset-block: 0;
-    width: 100vw;
-    overflow: hidden;
-    mask-image:
-      var(--fade),
-      linear-gradient(
-        var(--away),
-        transparent,
-        black 12%,
-        black 32%,
-        transparent 82%
-      );
-    mask-composite: intersect;
-  }
-
-  .stage-backdrop img {
-    position: absolute;
-    top: 0;
-    width: 4000%;
-    max-width: none;
-    height: 100%;
-    filter: blur(16px);
-  }
-
-  .stage-backdrop-left {
-    --away: to left;
-    right: 50%;
-  }
-
-  .stage-backdrop-right {
-    --away: to right;
-    left: 50%;
-  }
-
-  .stage-backdrop-left img {
-    left: 0;
-  }
-
-  .stage-backdrop-right img {
-    right: 0;
   }
 
   .stage-photo {
     --tall: min(86svh, 72rem);
     position: relative;
+    isolation: isolate;
     width: min(100%, var(--tall) * var(--ratio));
-    margin-left: auto;
     margin-right: clamp(0px, (100vw - var(--tall) * var(--ratio)) * 0.3, 12vw);
+    margin-left: auto;
+  }
+
+  .stage-photo::before,
+  .stage-photo::after {
+    position: absolute;
+    inset-block: 0;
+    z-index: -1;
+    width: 100vw;
+    content: "";
+  }
+
+  .stage-photo::before {
+    right: 50%;
+    background:
+      linear-gradient(to left, transparent 32%, var(--pitch) 82%),
+      var(--left);
+  }
+
+  .stage-photo::after {
+    left: 50%;
+    background:
+      linear-gradient(to right, transparent 32%, var(--pitch) 82%),
+      var(--right);
   }
 
   .stage-image {
-    display: block;
+    display: grid;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--edge),
+      black calc(100% - var(--edge)),
+      transparent
+    );
+  }
+
+  .stage-image img {
+    grid-area: 1 / 1;
     width: 100%;
     height: auto;
-    mask-image:
-      linear-gradient(
-        to right,
-        transparent,
-        black var(--edge),
-        black calc(100% - var(--edge)),
-        transparent
-      ),
-      var(--fade);
-    mask-composite: intersect;
+    aspect-ratio: var(--ratio);
   }
 
   .stage-title {
     position: relative;
+    view-transition-name: stage-title;
     margin-top: calc(clamp(4rem, 8.6vw, 10rem) * -0.95);
     padding: 0 var(--gutter);
     pointer-events: none;
@@ -310,7 +321,16 @@ body {
     display: block;
   }
 
+  .loupe::after {
+    position: absolute;
+    inset: 0 -100vw;
+    background: var(--vertical-fade);
+    content: "";
+    pointer-events: none;
+  }
+
   .loupe-lens {
+    z-index: 1;
     --lens: clamp(200px, 21vw, 320px);
     position: absolute;
     width: var(--lens);
@@ -337,7 +357,8 @@ body {
 
   .bench {
     display: grid;
-    gap: 4rem 6vw;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5rem;
     padding: 6rem var(--gutter) 0;
   }
 
@@ -345,13 +366,65 @@ body {
     display: none;
   }
 
+  .method {
+    display: grid;
+    gap: 4rem 6vw;
+    align-items: start;
+  }
+
   .bench-photo {
     display: none;
     width: auto;
     max-width: 100%;
     height: auto;
-    max-height: 28rem;
+    max-height: 36rem;
     border-radius: 3px;
+  }
+
+  .bottle {
+    display: block;
+    flex: none;
+    background:
+      var(--bottle) center / 100% 100% no-repeat,
+      linear-gradient(var(--paint) 0 0) center / 92% 97% no-repeat;
+  }
+
+  .bottle[data-size="large"] {
+    --bottle: url("/images/paint/bottle.webp");
+    width: 100%;
+    aspect-ratio: 1 / 3;
+  }
+
+  .bottle[data-size="small"] {
+    --bottle: url("/images/paint/bottle-small.webp");
+    width: 1.5rem;
+    aspect-ratio: 104 / 290;
+  }
+
+  .rack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem clamp(2rem, 4.5vw, 5rem);
+    margin-top: 2.5rem;
+  }
+
+  .rack ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .rack li {
+    width: 6.25rem;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .rack .bottle {
+    margin-bottom: -1.25rem;
   }
 
   .recipe-steps {
@@ -360,11 +433,10 @@ body {
 
   .recipe-steps li {
     display: grid;
-    grid-template-columns: 2rem 8.25rem 1fr;
-    gap: 1rem;
+    grid-template-columns: 1.5rem 3.5rem 1fr;
+    gap: 1.25rem;
     align-items: center;
-    min-height: 3.5rem;
-    padding: 0.5rem 0;
+    min-height: 5rem;
     counter-increment: step;
   }
 
@@ -375,66 +447,19 @@ body {
     content: counter(step);
   }
 
-  .recipe-swatches {
+  .recipe-bottles {
     display: flex;
+    justify-content: center;
     gap: 0.25rem;
-  }
-
-  .paint-rack {
-    columns: 15rem;
-    column-gap: 2.5rem;
-  }
-
-  .paint-rack > div {
-    margin-bottom: 2.5rem;
-    break-inside: avoid;
-  }
-
-  .swatch {
-    position: relative;
-    flex: none;
-    width: 4rem;
-    height: 2.5rem;
-    border-radius: 3px;
-    background: linear-gradient(160deg, #f4f1ea 12%, #a3a29f 50%, #2b2b2e 95%);
-    isolation: isolate;
-  }
-
-  .swatch::after {
-    position: absolute;
-    inset: 0;
-    background: var(--paint);
-    content: "";
-    mask: var(--swatch-brush) center / 100% 100% no-repeat;
-  }
-
-  .swatch:not([data-kind])::after {
-    content: none;
-  }
-
-  .swatch[data-kind="speed"]::after {
-    mix-blend-mode: multiply;
-  }
-
-  .swatch[data-kind="wash"]::after {
-    opacity: 0.8;
-  }
-
-  .swatch[data-kind="airbrush"]::after {
-    mask: radial-gradient(closest-side, black 35%, transparent);
   }
 }
 
 @media (min-width: 1024px) {
-  .bench:has(> .recipe) {
+  .method {
     grid-template-columns: 3fr 2fr;
   }
 
-  .bench > .recipe {
-    grid-row: 1 / span 2;
-  }
-
-  .bench > .bench-photo {
+  .bench-photo {
     display: block;
   }
 
@@ -503,26 +528,31 @@ body {
     margin-top: -2.25rem;
   }
 
+  .rack {
+    flex-wrap: nowrap;
+    gap: 1.5rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rack ul {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .rack li {
+    width: 5rem;
+  }
+
   .recipe-steps li {
-    grid-template-columns: 1.5rem 1fr;
-    gap: 0.25rem 0.75rem;
-  }
-
-  .recipe-swatches:empty {
-    display: none;
-  }
-
-  .recipe-swatches ~ span {
-    grid-column: 2;
+    gap: 0.75rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .figure-body img {
+  .lineup-shelf::before {
     animation: none;
   }
 
@@ -540,6 +570,6 @@ body {
 
 @keyframes lights-on {
   from {
-    filter: brightness(0);
+    opacity: 0.94;
   }
 }

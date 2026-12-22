@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import { getPost, getSlugs, getSummaries, photoUrl } from "@/boundary";
+import { getBackdrop, getPost, getSlugs, getSummaries, photoUrl } from "@/boundary";
 import { armyLabel, restOfArmy } from "@/domain";
 import { BenchPhoto } from "../../components/BenchPhoto";
 import { ModelRows } from "../../components/ModelRows";
@@ -63,6 +63,7 @@ export default async function PostPage({ params }: PageProps) {
             maker={post.maker}
             date={post.date}
             cover={post.cover}
+            backdrop={getBackdrop(id)}
           />
           <div className="story">
             <MDXRemote source={post.body.story} />
@@ -72,13 +73,13 @@ export default async function PostPage({ params }: PageProps) {
           </div>
         </PhotoViewer>
         <div className="bench">
+          {post.paints.length > 0 && <PaintRack groups={post.paints} />}
           {post.body.recipe && (
-            <>
+            <div className="method">
               <Recipe source={post.body.recipe} groups={post.paints} />
               <BenchPhoto photo={post.cover} />
-            </>
+            </div>
           )}
-          {post.paints.length > 0 && <PaintRack groups={post.paints} />}
         </div>
         {related.length > 0 && (
           <section className="px-gutter pt-24">

@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { PostSummary } from "@/domain";
 import { PhotoCell } from "@/ui";
 
+export const TILE_SIZES = "(max-width: 640px) 50vw, 27vw";
+
 interface ModelTileProps {
   post: PostSummary;
   transition: "morph" | "none";
@@ -17,11 +19,11 @@ export function ModelTile({ post, transition }: ModelTileProps) {
       <Link href={`/post/${slug}`} className="tile">
         <ViewTransition name={transitionName} share="morph" default="none">
           <Image
-            src={cover.tile}
+            src={cover.src}
             alt=""
             width={cover.width}
             height={cover.height}
-            sizes="(max-width: 640px) 100vw, 40vw"
+            sizes={TILE_SIZES}
             className="tile-photo"
           />
         </ViewTransition>

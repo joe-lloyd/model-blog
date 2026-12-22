@@ -4,7 +4,7 @@ import type { Photo } from "@/domain";
 export function BenchPhoto({ photo }: { photo: Photo }) {
   return (
     <Image
-      src={photo.tile}
+      src={photo.src}
       alt=""
       width={photo.width}
       height={photo.height}
