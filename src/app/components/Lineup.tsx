@@ -6,6 +6,8 @@ import { FIGURES, type Figure } from "./figures";
 
 const REFLECTED_HEIGHT = 1.5;
 
+const FIGURE_LAYERS = ["figure-resting", "figure-lit"];
+
 type FigureStyle = CSSProperties &
   Record<"--x" | "--floor" | "--scale" | "--ratio", number>;
 
@@ -30,15 +32,18 @@ export function Lineup({ posts }: { posts: PostSummary[] }) {
             className="figure"
             style={figureStyle(figure)}
           >
-            <Image
-              src={`/images/lineup/${figure.image}.webp`}
-              alt=""
-              width={figure.width}
-              height={Math.round(figure.height * REFLECTED_HEIGHT)}
-              loading="eager"
-              sizes="(max-width: 640px) 60vw, 25vw"
-              className="figure-place figure-image"
-            />
+            {FIGURE_LAYERS.map((layer) => (
+              <Image
+                key={layer}
+                src={`/images/lineup/${figure.image}.webp`}
+                alt=""
+                width={figure.width}
+                height={Math.round(figure.height * REFLECTED_HEIGHT)}
+                loading="eager"
+                sizes="(max-width: 640px) 60vw, 25vw"
+                className={`figure-place figure-image ${layer}`}
+              />
+            ))}
             <span
               className="figure-place figure-hit"
               style={{ clipPath: `polygon(${figure.hit})` }}

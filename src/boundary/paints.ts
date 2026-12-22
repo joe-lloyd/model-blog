@@ -23,7 +23,7 @@ function defaultKind(key: string, range: string | undefined): PaintKind {
 const paintsByKey = new Map<string, Paint>(
   catalogueEntries.map(([key, { range, ...paint }]) => [
     key,
-    { ...paint, kind: defaultKind(key, range) },
+    { ...paint, range: range ?? null, kind: defaultKind(key, range) },
   ]),
 );
 
